@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Churni Flood Watch</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef3f2;--card:#fff;--ink:#10302f;--mute:#557170;--line:#c9d8d6}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1f22;--card:#142c30;--ink:#e4f1ef;--mute:#93b0ae;--line:#2a474b}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header,main{max-width:1000px;margin:auto;padding:14px}
+h1{margin:0;font:700 30px Georgia,serif}p{margin:4px 0;color:var(--mute)}
+#alert{padding:12px;border-radius:6px;font-weight:600;border:2px solid var(--line)}
+#map{display:block;width:100%;max-height:440px;margin:12px 0;background:var(--card);border-radius:6px}#map text{fill:var(--ink);font-size:13px}#map g{cursor:pointer}#mode{font-weight:700}
+label{display:block;margin:10px 0}input[type=range]{width:100%}
+button{padding:8px 14px;cursor:pointer}
+.row{background:var(--card);border-left:8px solid;padding:10px 12px;margin:8px 0;cursor:pointer}
+.days{display:flex;gap:3px;margin-top:6px}.days span{flex:1;text-align:center;font-size:12px;color:#000;border-radius:3px;padding:3px 0}
+</style></head><body>
+<header><h1>Churni Flood Watch</h1>
+<p>7-day flood risk around Ranaghat. Experimental: follow official warnings.</p></header>
+<main>
+<p id="nojs"><b>If the slider and buttons do nothing, you are seeing a static sample preview. Open this file in Chrome, Edge or Firefox.</b></p>
+<div id="alert" role="status" style="border-color: rgb(229, 72, 77);">Severe: Ranaghat around 2027-01-02. Check official advisories and prepare.</div>
+<p id="mode">SAMPLE DATA, invented for demo. Live data could not load.</p><noscript><p>This viewer cannot run the app. Open the file in Chrome, Edge or Firefox.</p></noscript>
+<svg id="map" viewBox="0 0 400 440" role="img" aria-label="Schematic risk map"><g><circle cx="204.44444444444798" cy="275.0000000000007" r="18" fill="#e5484d"></circle><text x="204.44444444444798" y="309.0000000000007" text-anchor="middle">Ranaghat: Severe</text></g><g><circle cx="328.8888888888929" cy="64.16666666666693" r="18" fill="#e5484d"></circle><text x="328.8888888888929" y="98.16666666666693" text-anchor="middle">Majhdia: Severe</text></g><g><circle cx="133.3333333333384" cy="73.33333333333502" r="18" fill="#f5872b"></circle><text x="133.3333333333384" y="107.33333333333502" text-anchor="middle">Krishnanagar: Warning</text></g><g><circle cx="71.11111111112223" cy="210.83333333333374" r="18" fill="#f2cf3a"></circle><text x="71.11111111112223" y="244.83333333333374" text-anchor="middle">Santipur: Watch</text></g><g><circle cx="151.11111111111262" cy="366.6666666666686" r="18" fill="#4cb782"></circle><text x="151.11111111111262" y="400.6666666666686" text-anchor="middle">Chakdaha: Low</text></g></svg>
+<label>Storm simulator: add <b id="simv">0</b> mm of rain per day (demo, not a forecast)
+<input id="sim" type="range" min="0" max="120" step="5" value="0"></label>
+<button id="refresh">Load live data</button>
+<div id="list"><div class="row" tabindex="0" style="border-color: rgb(229, 72, 77);"><b>Ranaghat: Severe (86/100)</b><p>Peak 2027-01-02. 3-day rain 225 mm; river 315 m³/s (high mark 400)</p><div class="days"><span style="background:#f2cf3a">30<br>43</span><span style="background:#f5872b">31<br>64</span><span style="background:#e5484d">01<br>85</span><span style="background:#e5484d">02<br>86</span><span style="background:#e5484d">03<br>79</span><span style="background:#f2cf3a">04<br>45</span><span style="background:#4cb782">05<br>21</span></div></div><div class="row" tabindex="0" style="border-color: rgb(229, 72, 77);"><b>Majhdia: Severe (77/100)</b><p>Peak 2027-01-02. 3-day rain 180 mm; river 273 m³/s (high mark 400)</p><div class="days"><span style="background:#f2cf3a">30<br>34</span><span style="background:#f2cf3a">31<br>51</span><span style="background:#f5872b">01<br>71</span><span style="background:#e5484d">02<br>77</span><span style="background:#f5872b">03<br>63</span><span style="background:#f2cf3a">04<br>36</span><span style="background:#4cb782">05<br>17</span></div></div><div class="row" tabindex="0" style="border-color: rgb(245, 135, 43);"><b>Krishnanagar: Warning (57/100)</b><p>Peak 2027-01-02. 3-day rain 135 mm; river 231 m³/s (high mark 400)</p><div class="days"><span style="background:#4cb782">30<br>26</span><span style="background:#f2cf3a">31<br>38</span><span style="background:#f2cf3a">01<br>54</span><span style="background:#f5872b">02<br>57</span><span style="background:#f2cf3a">03<br>47</span><span style="background:#4cb782">04<br>27</span><span style="background:#4cb782">05<br>13</span></div></div><div class="row" tabindex="0" style="border-color: rgb(242, 207, 58);"><b>Santipur: Watch (43/100)</b><p>Peak 2027-01-02. 3-day rain 102 mm; river 200 m³/s (high mark 400)</p><div class="days"><span style="background:#4cb782">30<br>19</span><span style="background:#4cb782">31<br>29</span><span style="background:#f2cf3a">01<br>40</span><span style="background:#f2cf3a">02<br>43</span><span style="background:#f2cf3a">03<br>36</span><span style="background:#4cb782">04<br>20</span><span style="background:#4cb782">05<br>10</span></div></div><div class="row" tabindex="0" style="border-color: rgb(76, 183, 130);"><b>Chakdaha: Low (19/100)</b><p>Peak 2027-01-02. 3-day rain 45 mm; river 147 m³/s (high mark 400)</p><div class="days"><span style="background:#4cb782">30<br>9</span><span style="background:#4cb782">31<br>13</span><span style="background:#4cb782">01<br>18</span><span style="background:#4cb782">02<br>19</span><span style="background:#4cb782">03<br>16</span><span style="background:#4cb782">04<br>9</span><span style="background:#4cb782">05<br>4</span></div></div></div>
+<p>Score (0–100) combines 3-day rainfall (200 mm = maximum) with modelled river discharge compared with 2015–2025. Weights are untested assumptions. Live data: Open-Meteo and GloFAS. The map is a schematic. Locations are approximate.</p>
+</main>
+<script>
+const places=[["Ranaghat",23.18,88.58],["Majhdia",23.41,88.72],["Krishnanagar",23.40,88.50],["Santipur",23.25,88.43],["Chakdaha",23.08,88.52]];
+const levels=[[75,"Severe","#e5484d"],[55,"Warning","#f5872b"],[30,"Watch","#f2cf3a"],[0,"Low","#4cb782"]];
+const level=s=>levels.find(l=>s>=l[0]);
+const clamp=x=>Math.max(0,Math.min(1,x));
+const $=id=>document.getElementById(id);
+let data=[];
+const day=n=>new Date(Date.now()+n*864e5).toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
+// Invented monsoon-style scenario so the demo works offline
+function sample(){
+  const rain=[20,35,45,70,95,60,30,15,5], dates=rain.map((_,i)=>day(i-2));
+  const k={Ranaghat:1,Majhdia:.8,Krishnanagar:.6,Santipur:.45,Chakdaha:.2};
+  return places.map(([name,lat,lon])=>({name,lat,lon,dates,flowDates:dates.slice(2),
+    rain:rain.map(r=>Math.round(r*k[name])),flow:[90,130,180,210,170,130,100].map(f=>Math.round(f*(.5+k[name]))),lo:100,hi:400}));
+}
+async function get(url){
+  const r=await fetch(url);
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  return r.json();
+}
+async function load([name,lat,lon]){
+  const q=`latitude=${lat}&longitude=${lon}`, f="https://flood-api.open-meteo.com/v1/flood?"+q+"&daily=river_discharge";
+  const [w,now,past]=await Promise.all([
+    get(`https://api.open-meteo.com/v1/forecast?${q}&daily=precipitation_sum&past_days=2&forecast_days=7&timezone=Asia%2FKolkata`),
+    get(f+"&forecast_days=7"),
+    get(f+"&start_date=2015-01-01&end_date=2025-12-31")]);
+  const h=past.daily.river_discharge.filter(v=>v!=null).sort((a,b)=>a-b);
+  const pct=p=>h[Math.floor(p*(h.length-1))];
+  return {name,lat,lon,dates:w.daily.time,rain:w.daily.precipitation_sum,
+    flow:now.daily.river_discharge,flowDates:now.daily.time,lo:pct(.75),hi:pct(.99)};
+}
+function score(p,i,extra){
+  // i indexes the rain array; the first two entries are past days
+  const rain3=[0,1,2].reduce((s,k)=>s+(p.rain[i-k]||0)+(i-k>=2?extra:0),0);
+  const q=p.flow[p.flowDates.indexOf(p.dates[i])];
+  const r=clamp(rain3/200);
+  const v=q==null||!(p.hi>p.lo)?null:clamp((q-p.lo)/(p.hi-p.lo));
+  const s=v==null?r:Math.max((r+v)/2,.85*Math.max(r,v));
+  return {s:Math.round(s*100),rain3:Math.round(rain3),q,v,date:p.dates[i]};
+}
+function render(){
+  if(!data.length)return;
+  const extra=+$("sim").value; $("simv").textContent=extra;
+  $("map").innerHTML="";
+  $("list").innerHTML="";
+  let worst=null;
+  data.forEach(p=>{
+    const days=p.dates.slice(2).map((_,k)=>score(p,k+2,extra));
+    const peak=days.reduce((a,b)=>b.s>a.s?b:a);
+    const [,label,color]=level(peak.s);
+    if(!worst||peak.s>worst.peak.s)worst={p,peak};
+    const why=`3-day rain ${peak.rain3} mm; river ${peak.q==null?"data missing":Math.round(peak.q)+" m³/s (high mark "+Math.round(p.hi)+")"}`;
+    const x=(p.lon-88.35)/.45*400, y=(23.48-p.lat)/.48*440;
+    const g=document.createElementNS("http://www.w3.org/2000/svg","g");
+    g.innerHTML=`<circle cx="${x}" cy="${y}" r="18" fill="${color}"/><text x="${x}" y="${y+34}" text-anchor="middle">${p.name}: ${label}</text>`;
+    $("map").append(g);
+    const el=document.createElement("div");
+    el.className="row"; el.style.borderColor=color; el.tabIndex=0;
+    el.innerHTML=`<b>${p.name}: ${label} (${peak.s}/100)</b><p>Peak ${peak.date}. ${why}</p><div class="days">${days.map(d=>`<span style="background:${level(d.s)[2]}">${d.date.slice(8)}<br>${d.s}</span>`).join("")}</div>`;
+    g.onclick=()=>el.scrollIntoView({behavior:"smooth",block:"center"});
+    $("list").append(el);
+  });
+  const [,label,color]=level(worst.peak.s);
+  const sim=extra?"SIMULATION. ":"";
+  $("alert").style.borderColor=color;
+  $("alert").textContent=sim+(worst.peak.s<30?"No elevated flood risk in the next 7 days.":`${label}: ${worst.p.name} around ${worst.peak.date}. Check official advisories and prepare.`);
+}
+async function refresh(){
+  $("mode").textContent="Loading live data…";
+  const res=await Promise.allSettled(places.map(load));
+  const ok=res.filter(r=>r.status==="fulfilled").map(r=>r.value);
+  if(ok.length===places.length){data=ok;$("mode").textContent="LIVE DATA (model estimates)"}
+  else{$("nojs").remove();data=sample();$("mode").textContent="SAMPLE DATA, invented for demo. Live data could not load."}
+  render();
+}
+$("sim").oninput=render;
+$("refresh").onclick=refresh;
+data=sample();$("mode").textContent="SAMPLE DATA, invented for demo";render();
+refresh();
+</script>
+</body></html>
