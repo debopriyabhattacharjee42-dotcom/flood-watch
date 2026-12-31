@@ -1,110 +1,472 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Churni Flood Watch</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Today</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#eef3f2;--card:#fff;--ink:#10302f;--mute:#557170;--line:#c9d8d6}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1f22;--card:#142c30;--ink:#e4f1ef;--mute:#93b0ae;--line:#2a474b}}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
-header,main{max-width:1000px;margin:auto;padding:14px}
-h1{margin:0;font:700 30px Georgia,serif}p{margin:4px 0;color:var(--mute)}
-#alert{padding:12px;border-radius:6px;font-weight:600;border:2px solid var(--line)}
-#map{display:block;width:100%;max-height:440px;margin:12px 0;background:var(--card);border-radius:6px}#map text{fill:var(--ink);font-size:13px}#map g{cursor:pointer}#mode{font-weight:700}
-label{display:block;margin:10px 0}input[type=range]{width:100%}
-button{padding:8px 14px;cursor:pointer}
-.row{background:var(--card);border-left:8px solid;padding:10px 12px;margin:8px 0;cursor:pointer}
-.days{display:flex;gap:3px;margin-top:6px}.days span{flex:1;text-align:center;font-size:12px;color:#000;border-radius:3px;padding:3px 0}
-</style></head><body>
-<header><h1>Churni Flood Watch</h1>
-<p>7-day flood risk around Ranaghat. Experimental: follow official warnings.</p></header>
-<main>
-<p id="nojs"><b>If the slider and buttons do nothing, you are seeing a static sample preview. Open this file in Chrome, Edge or Firefox.</b></p>
-<div id="alert" role="status" style="border-color: rgb(229, 72, 77);">Severe: Ranaghat around 2027-01-02. Check official advisories and prepare.</div>
-<p id="mode">SAMPLE DATA, invented for demo. Live data could not load.</p><noscript><p>This viewer cannot run the app. Open the file in Chrome, Edge or Firefox.</p></noscript>
-<svg id="map" viewBox="0 0 400 440" role="img" aria-label="Schematic risk map"><g><circle cx="204.44444444444798" cy="275.0000000000007" r="18" fill="#e5484d"></circle><text x="204.44444444444798" y="309.0000000000007" text-anchor="middle">Ranaghat: Severe</text></g><g><circle cx="328.8888888888929" cy="64.16666666666693" r="18" fill="#e5484d"></circle><text x="328.8888888888929" y="98.16666666666693" text-anchor="middle">Majhdia: Severe</text></g><g><circle cx="133.3333333333384" cy="73.33333333333502" r="18" fill="#f5872b"></circle><text x="133.3333333333384" y="107.33333333333502" text-anchor="middle">Krishnanagar: Warning</text></g><g><circle cx="71.11111111112223" cy="210.83333333333374" r="18" fill="#f2cf3a"></circle><text x="71.11111111112223" y="244.83333333333374" text-anchor="middle">Santipur: Watch</text></g><g><circle cx="151.11111111111262" cy="366.6666666666686" r="18" fill="#4cb782"></circle><text x="151.11111111111262" y="400.6666666666686" text-anchor="middle">Chakdaha: Low</text></g></svg>
-<label>Storm simulator: add <b id="simv">0</b> mm of rain per day (demo, not a forecast)
-<input id="sim" type="range" min="0" max="120" step="5" value="0"></label>
-<button id="refresh">Load live data</button>
-<div id="list"><div class="row" tabindex="0" style="border-color: rgb(229, 72, 77);"><b>Ranaghat: Severe (86/100)</b><p>Peak 2027-01-02. 3-day rain 225 mm; river 315 m³/s (high mark 400)</p><div class="days"><span style="background:#f2cf3a">30<br>43</span><span style="background:#f5872b">31<br>64</span><span style="background:#e5484d">01<br>85</span><span style="background:#e5484d">02<br>86</span><span style="background:#e5484d">03<br>79</span><span style="background:#f2cf3a">04<br>45</span><span style="background:#4cb782">05<br>21</span></div></div><div class="row" tabindex="0" style="border-color: rgb(229, 72, 77);"><b>Majhdia: Severe (77/100)</b><p>Peak 2027-01-02. 3-day rain 180 mm; river 273 m³/s (high mark 400)</p><div class="days"><span style="background:#f2cf3a">30<br>34</span><span style="background:#f2cf3a">31<br>51</span><span style="background:#f5872b">01<br>71</span><span style="background:#e5484d">02<br>77</span><span style="background:#f5872b">03<br>63</span><span style="background:#f2cf3a">04<br>36</span><span style="background:#4cb782">05<br>17</span></div></div><div class="row" tabindex="0" style="border-color: rgb(245, 135, 43);"><b>Krishnanagar: Warning (57/100)</b><p>Peak 2027-01-02. 3-day rain 135 mm; river 231 m³/s (high mark 400)</p><div class="days"><span style="background:#4cb782">30<br>26</span><span style="background:#f2cf3a">31<br>38</span><span style="background:#f2cf3a">01<br>54</span><span style="background:#f5872b">02<br>57</span><span style="background:#f2cf3a">03<br>47</span><span style="background:#4cb782">04<br>27</span><span style="background:#4cb782">05<br>13</span></div></div><div class="row" tabindex="0" style="border-color: rgb(242, 207, 58);"><b>Santipur: Watch (43/100)</b><p>Peak 2027-01-02. 3-day rain 102 mm; river 200 m³/s (high mark 400)</p><div class="days"><span style="background:#4cb782">30<br>19</span><span style="background:#4cb782">31<br>29</span><span style="background:#f2cf3a">01<br>40</span><span style="background:#f2cf3a">02<br>43</span><span style="background:#f2cf3a">03<br>36</span><span style="background:#4cb782">04<br>20</span><span style="background:#4cb782">05<br>10</span></div></div><div class="row" tabindex="0" style="border-color: rgb(76, 183, 130);"><b>Chakdaha: Low (19/100)</b><p>Peak 2027-01-02. 3-day rain 45 mm; river 147 m³/s (high mark 400)</p><div class="days"><span style="background:#4cb782">30<br>9</span><span style="background:#4cb782">31<br>13</span><span style="background:#4cb782">01<br>18</span><span style="background:#4cb782">02<br>19</span><span style="background:#4cb782">03<br>16</span><span style="background:#4cb782">04<br>9</span><span style="background:#4cb782">05<br>4</span></div></div></div>
-<p>Score (0–100) combines 3-day rainfall (200 mm = maximum) with modelled river discharge compared with 2015–2025. Weights are untested assumptions. Live data: Open-Meteo and GloFAS. The map is a schematic. Locations are approximate.</p>
+  :root {
+    --bg: #E6ECEF;
+    --panel: #F7FAFB;
+    --ink: #13222C;
+    --muted: #55697A;
+    --line: #C3D0D8;
+    --accent: #2B5C8C;
+    --on-accent: #FFFFFF;
+    --sun: #C98A00;
+    --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+    --body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0F1A21;
+      --panel: #172630;
+      --ink: #E8EFF3;
+      --muted: #93A7B4;
+      --line: #2B3E4A;
+      --accent: #86B7E8;
+      --on-accent: #0D1922;
+      --sun: #F0B429;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 1rem/1.5 var(--body);
+  }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  [hidden] { display: none !important; }
+
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: clamp(1.25rem, 4vw, 3rem);
+    display: grid;
+    gap: clamp(2rem, 5vw, 3.25rem) clamp(2rem, 5vw, 4rem);
+    grid-template-columns: 1.15fr 1fr;
+    grid-template-areas:
+      "now     tasks"
+      "weather tasks"
+      "nudge   nudge";
+    align-items: start;
+  }
+  @media (max-width: 820px) {
+    .wrap {
+      grid-template-columns: 1fr;
+      grid-template-areas: "now" "weather" "tasks" "nudge";
+    }
+  }
+
+  /* Clock */
+  .now { grid-area: now; }
+  .greeting { margin: 0 0 .25rem; font-size: 1.125rem; color: var(--muted); }
+  .time {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(4.25rem, 15vw, 9.5rem);
+    line-height: .92;
+    letter-spacing: -.045em;
+    font-variant-numeric: tabular-nums;
+  }
+  .time .sec {
+    font-size: .28em;
+    letter-spacing: 0;
+    margin-left: .2em;
+    color: var(--sun);
+    font-weight: 500;
+  }
+  .date { margin: .75rem 0 0; font-size: 1.25rem; font-weight: 500; }
+
+  /* Weather */
+  .weather { grid-area: weather; border-top: 1px solid var(--line); padding-top: 1.5rem; }
+  .weather h2, .tasks h2 {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: -.01em;
+  }
+  .w-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+  .w-tools { display: flex; gap: 1rem; }
+  .status { margin: .75rem 0 0; color: var(--muted); min-height: 1.5em; }
+  .w-now { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-top: .75rem; }
+  .w-temp {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 4.5rem;
+    line-height: 1;
+    letter-spacing: -.04em;
+  }
+  .w-cond { font-size: 1.25rem; font-weight: 500; }
+  .w-meta { margin: .25rem 0 0; color: var(--muted); }
+  .forecast {
+    list-style: none; padding: 0; margin: 1.25rem 0 0;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;
+  }
+  .forecast li { border-left: 3px solid var(--line); padding-left: .75rem; }
+  .forecast .day { font-weight: 600; }
+  .forecast .cond { color: var(--muted); font-size: .9375rem; }
+  .forecast .range { font-variant-numeric: tabular-nums; }
+  .loc-form { display: flex; gap: .5rem; margin-top: 1rem; flex-wrap: wrap; }
+  .loc-form input {
+    flex: 1 1 12rem; min-width: 0;
+    padding: .625rem .75rem;
+    border: 1px solid var(--line); border-radius: 8px;
+    background: var(--panel);
+  }
+
+  /* Tasks: the one paneled surface */
+  .tasks {
+    grid-area: tasks;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: clamp(1.25rem, 3vw, 2rem);
+  }
+  .add { display: flex; gap: .5rem; margin: 1rem 0 .5rem; }
+  .add input {
+    flex: 1; min-width: 0;
+    padding: .75rem .875rem;
+    border: 1px solid var(--line); border-radius: 10px;
+    background: var(--bg);
+  }
+  .btn {
+    padding: .75rem 1.1rem;
+    border: 0; border-radius: 10px;
+    background: var(--accent); color: var(--on-accent);
+    font-weight: 600; cursor: pointer;
+  }
+  .link {
+    background: none; border: 0; padding: .25rem 0;
+    color: var(--muted); cursor: pointer;
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+  .link:hover { color: var(--ink); }
+  #list { list-style: none; margin: 0; padding: 0; }
+  #list li {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: .75rem 0; border-bottom: 1px solid var(--line);
+  }
+  #list label { display: flex; align-items: center; gap: .75rem; flex: 1; min-width: 0; cursor: pointer; }
+  #list input[type="checkbox"] { width: 1.25rem; height: 1.25rem; accent-color: var(--accent); flex: none; }
+  #list span { overflow-wrap: anywhere; }
+  #list li.done span { color: var(--muted); text-decoration: line-through; }
+  .empty { color: var(--muted); margin: 1rem 0 0; }
+  .t-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; color: var(--muted); min-height: 1.75rem; }
+
+  /* Nudge */
+  .nudge { grid-area: nudge; border-top: 1px solid var(--line); padding-top: 1.25rem; max-width: 60ch; }
+  .nudge h2 { margin: 0 0 .25rem; font-size: 1rem; font-weight: 600; color: var(--muted); }
+  .nudge p { margin: 0; font-family: var(--display); font-size: 1.5rem; font-weight: 500; line-height: 1.3; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <section class="now" aria-label="Time and date">
+    <p class="greeting" id="greeting"></p>
+    <h1 class="time"><span id="hm"></span><span class="sec" id="sec"></span></h1>
+    <p class="date" id="date"></p>
+  </section>
+
+  <section class="weather" aria-labelledby="w-title">
+    <div class="w-head">
+      <h2 id="w-title">Weather</h2>
+      <div class="w-tools">
+        <button class="link" id="unit" type="button"></button>
+        <button class="link" id="change" type="button">Change location</button>
+      </div>
+    </div>
+    <p class="status" id="w-status" role="status" aria-live="polite"></p>
+    <button class="link" id="retry" type="button" hidden>Retry</button>
+    <form class="loc-form" id="loc-form" hidden>
+      <input id="city" type="text" placeholder="City name" aria-label="City name" autocomplete="off">
+      <button class="btn" type="submit">Set location</button>
+    </form>
+    <div id="w-body" hidden>
+      <p class="w-meta" id="w-place"></p>
+      <div class="w-now">
+        <span class="w-temp" id="w-temp"></span>
+        <span class="w-cond" id="w-cond"></span>
+      </div>
+      <p class="w-meta" id="w-detail"></p>
+      <ul class="forecast" id="forecast"></ul>
+    </div>
+  </section>
+
+  <section class="tasks" aria-labelledby="t-title">
+    <h2 id="t-title">To-do</h2>
+    <form class="add" id="add-form">
+      <input id="new-task" type="text" placeholder="What needs doing?" aria-label="New task" autocomplete="off">
+      <button class="btn" type="submit">Add task</button>
+    </form>
+    <ul id="list"></ul>
+    <p class="empty" id="empty">Nothing on your list. Add your first task above.</p>
+    <div class="t-foot">
+      <span id="count"></span>
+      <button class="link" id="clear" type="button" hidden>Clear completed</button>
+    </div>
+  </section>
+
+  <section class="nudge" aria-labelledby="n-title">
+    <h2 id="n-title">Today's nudge</h2>
+    <p id="nudge"></p>
+  </section>
+
 </main>
+
 <script>
-const places=[["Ranaghat",23.18,88.58],["Majhdia",23.41,88.72],["Krishnanagar",23.40,88.50],["Santipur",23.25,88.43],["Chakdaha",23.08,88.52]];
-const levels=[[75,"Severe","#e5484d"],[55,"Warning","#f5872b"],[30,"Watch","#f2cf3a"],[0,"Low","#4cb782"]];
-const level=s=>levels.find(l=>s>=l[0]);
-const clamp=x=>Math.max(0,Math.min(1,x));
-const $=id=>document.getElementById(id);
-let data=[];
-const day=n=>new Date(Date.now()+n*864e5).toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
-// Invented monsoon-style scenario so the demo works offline
-function sample(){
-  const rain=[20,35,45,70,95,60,30,15,5], dates=rain.map((_,i)=>day(i-2));
-  const k={Ranaghat:1,Majhdia:.8,Krishnanagar:.6,Santipur:.45,Chakdaha:.2};
-  return places.map(([name,lat,lon])=>({name,lat,lon,dates,flowDates:dates.slice(2),
-    rain:rain.map(r=>Math.round(r*k[name])),flow:[90,130,180,210,170,130,100].map(f=>Math.round(f*(.5+k[name]))),lo:100,hi:400}));
-}
-async function get(url){
-  const r=await fetch(url);
-  if(!r.ok)throw new Error("HTTP "+r.status);
-  return r.json();
-}
-async function load([name,lat,lon]){
-  const q=`latitude=${lat}&longitude=${lon}`, f="https://flood-api.open-meteo.com/v1/flood?"+q+"&daily=river_discharge";
-  const [w,now,past]=await Promise.all([
-    get(`https://api.open-meteo.com/v1/forecast?${q}&daily=precipitation_sum&past_days=2&forecast_days=7&timezone=Asia%2FKolkata`),
-    get(f+"&forecast_days=7"),
-    get(f+"&start_date=2015-01-01&end_date=2025-12-31")]);
-  const h=past.daily.river_discharge.filter(v=>v!=null).sort((a,b)=>a-b);
-  const pct=p=>h[Math.floor(p*(h.length-1))];
-  return {name,lat,lon,dates:w.daily.time,rain:w.daily.precipitation_sum,
-    flow:now.daily.river_discharge,flowDates:now.daily.time,lo:pct(.75),hi:pct(.99)};
-}
-function score(p,i,extra){
-  // i indexes the rain array; the first two entries are past days
-  const rain3=[0,1,2].reduce((s,k)=>s+(p.rain[i-k]||0)+(i-k>=2?extra:0),0);
-  const q=p.flow[p.flowDates.indexOf(p.dates[i])];
-  const r=clamp(rain3/200);
-  const v=q==null||!(p.hi>p.lo)?null:clamp((q-p.lo)/(p.hi-p.lo));
-  const s=v==null?r:Math.max((r+v)/2,.85*Math.max(r,v));
-  return {s:Math.round(s*100),rain3:Math.round(rain3),q,v,date:p.dates[i]};
-}
-function render(){
-  if(!data.length)return;
-  const extra=+$("sim").value; $("simv").textContent=extra;
-  $("map").innerHTML="";
-  $("list").innerHTML="";
-  let worst=null;
-  data.forEach(p=>{
-    const days=p.dates.slice(2).map((_,k)=>score(p,k+2,extra));
-    const peak=days.reduce((a,b)=>b.s>a.s?b:a);
-    const [,label,color]=level(peak.s);
-    if(!worst||peak.s>worst.peak.s)worst={p,peak};
-    const why=`3-day rain ${peak.rain3} mm; river ${peak.q==null?"data missing":Math.round(peak.q)+" m³/s (high mark "+Math.round(p.hi)+")"}`;
-    const x=(p.lon-88.35)/.45*400, y=(23.48-p.lat)/.48*440;
-    const g=document.createElementNS("http://www.w3.org/2000/svg","g");
-    g.innerHTML=`<circle cx="${x}" cy="${y}" r="18" fill="${color}"/><text x="${x}" y="${y+34}" text-anchor="middle">${p.name}: ${label}</text>`;
-    $("map").append(g);
-    const el=document.createElement("div");
-    el.className="row"; el.style.borderColor=color; el.tabIndex=0;
-    el.innerHTML=`<b>${p.name}: ${label} (${peak.s}/100)</b><p>Peak ${peak.date}. ${why}</p><div class="days">${days.map(d=>`<span style="background:${level(d.s)[2]}">${d.date.slice(8)}<br>${d.s}</span>`).join("")}</div>`;
-    g.onclick=()=>el.scrollIntoView({behavior:"smooth",block:"center"});
-    $("list").append(el);
+(() => {
+  const $ = s => document.querySelector(s);
+  const pad = n => String(n).padStart(2, '0');
+
+  // Storage that never throws (private mode, blocked storage)
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  };
+
+  /* ---------- Clock ---------- */
+  function tick() {
+    const d = new Date();
+    $('#hm').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    $('#sec').textContent = pad(d.getSeconds());
+    $('#date').textContent = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+    const h = d.getHours();
+    $('#greeting').textContent = h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  /* ---------- Weather (Open-Meteo, no API key) ---------- */
+  let unit = store.get('unit', 'C');
+  let loc = store.get('loc', null);
+  const wStatus = $('#w-status'), wBody = $('#w-body'), wForm = $('#loc-form'), retry = $('#retry');
+
+  const setStatus = msg => { wStatus.textContent = msg; };
+
+  function describe(c) {
+    if (c === 0) return 'Clear';
+    if (c === 1) return 'Mostly clear';
+    if (c === 2) return 'Partly cloudy';
+    if (c === 3) return 'Overcast';
+    if (c === 45 || c === 48) return 'Fog';
+    if (c >= 51 && c <= 57) return 'Drizzle';
+    if (c >= 61 && c <= 67) return 'Rain';
+    if (c >= 71 && c <= 77) return 'Snow';
+    if (c >= 80 && c <= 82) return 'Rain showers';
+    if (c === 85 || c === 86) return 'Snow showers';
+    if (c >= 95) return 'Thunderstorm';
+    return 'Unknown';
+  }
+
+  function showForm(msg) {
+    wForm.hidden = false;
+    wBody.hidden = true;
+    retry.hidden = true;
+    setStatus(msg);
+  }
+
+  function renderWeather(j) {
+    const r = n => Math.round(n) + '°';
+    $('#w-place').textContent = loc.name;
+    $('#w-temp').textContent = r(j.current.temperature_2m);
+    $('#w-cond').textContent = describe(j.current.weather_code);
+    $('#w-detail').textContent =
+      `Feels like ${r(j.current.apparent_temperature)}. High ${r(j.daily.temperature_2m_max[0])}, low ${r(j.daily.temperature_2m_min[0])}.`;
+
+    const ul = $('#forecast');
+    ul.replaceChildren();
+    for (let i = 1; i <= 3; i++) {
+      const li = document.createElement('li');
+      const day = document.createElement('div');
+      day.className = 'day';
+      day.textContent = new Date(j.daily.time[i] + 'T00:00').toLocaleDateString([], { weekday: 'long' });
+      const cond = document.createElement('div');
+      cond.className = 'cond';
+      cond.textContent = describe(j.daily.weather_code[i]);
+      const range = document.createElement('div');
+      range.className = 'range';
+      range.textContent = `${r(j.daily.temperature_2m_max[i])} / ${r(j.daily.temperature_2m_min[i])}`;
+      li.append(day, cond, range);
+      ul.append(li);
+    }
+    wBody.hidden = false;
+  }
+
+  async function loadWeather() {
+    $('#unit').textContent = unit === 'C' ? 'Show °F' : 'Show °C';
+    if (!loc) { showForm('Enter a city to see the weather.'); return; }
+    retry.hidden = true;
+    setStatus('Loading weather…');
+    try {
+      const url = 'https://api.open-meteo.com/v1/forecast'
+        + `?latitude=${loc.lat}&longitude=${loc.lon}`
+        + '&current=temperature_2m,apparent_temperature,weather_code'
+        + '&daily=weather_code,temperature_2m_max,temperature_2m_min'
+        + `&forecast_days=4&timezone=auto&temperature_unit=${unit === 'F' ? 'fahrenheit' : 'celsius'}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(res.status);
+      renderWeather(await res.json());
+      setStatus('');
+    } catch {
+      wBody.hidden = true;
+      retry.hidden = false;
+      setStatus('Couldn’t load the weather. Check your connection, then retry.');
+    }
+  }
+
+  wForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const q = $('#city').value.trim();
+    if (!q) return;
+    setStatus('Searching…');
+    try {
+      const res = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + encodeURIComponent(q));
+      const j = await res.json();
+      if (!j.results || !j.results.length) {
+        setStatus(`No city found for “${q}”. Check the spelling and try again.`);
+        return;
+      }
+      const c = j.results[0];
+      loc = { name: [c.name, c.admin1].filter(Boolean).join(', '), lat: c.latitude, lon: c.longitude };
+      store.set('loc', loc);
+      wForm.hidden = true;
+      $('#city').value = '';
+      loadWeather();
+    } catch {
+      setStatus('Couldn’t search for that city. Check your connection and try again.');
+    }
   });
-  const [,label,color]=level(worst.peak.s);
-  const sim=extra?"SIMULATION. ":"";
-  $("alert").style.borderColor=color;
-  $("alert").textContent=sim+(worst.peak.s<30?"No elevated flood risk in the next 7 days.":`${label}: ${worst.p.name} around ${worst.peak.date}. Check official advisories and prepare.`);
-}
-async function refresh(){
-  $("mode").textContent="Loading live data…";
-  const res=await Promise.allSettled(places.map(load));
-  const ok=res.filter(r=>r.status==="fulfilled").map(r=>r.value);
-  if(ok.length===places.length){data=ok;$("mode").textContent="LIVE DATA (model estimates)"}
-  else{$("nojs").remove();data=sample();$("mode").textContent="SAMPLE DATA, invented for demo. Live data could not load."}
-  render();
-}
-$("sim").oninput=render;
-$("refresh").onclick=refresh;
-data=sample();$("mode").textContent="SAMPLE DATA, invented for demo";render();
-refresh();
+
+  $('#change').addEventListener('click', () => {
+    wForm.hidden = !wForm.hidden;
+    if (!wForm.hidden) $('#city').focus();
+  });
+  $('#unit').addEventListener('click', () => {
+    unit = unit === 'C' ? 'F' : 'C';
+    store.set('unit', unit);
+    loadWeather();
+  });
+  retry.addEventListener('click', loadWeather);
+
+  if (loc) {
+    loadWeather();
+  } else if ('geolocation' in navigator) {
+    $('#unit').textContent = unit === 'C' ? 'Show °F' : 'Show °C';
+    setStatus('Finding your location…');
+    navigator.geolocation.getCurrentPosition(
+      p => {
+        loc = { name: 'Your location', lat: p.coords.latitude, lon: p.coords.longitude };
+        store.set('loc', loc);
+        loadWeather();
+      },
+      () => showForm('Enter a city to see the weather.'),
+      { timeout: 8000 }
+    );
+  } else {
+    loadWeather();
+  }
+
+  /* ---------- To-do ---------- */
+  let todos = store.get('todos', []);
+
+  function updateMeta() {
+    const done = todos.filter(t => t.done).length;
+    $('#empty').hidden = todos.length > 0;
+    $('#count').textContent = todos.length ? `${done} of ${todos.length} done` : '';
+    $('#clear').hidden = done === 0;
+  }
+
+  function renderTodos() {
+    const ul = $('#list');
+    ul.replaceChildren();
+    todos.forEach(t => {
+      const li = document.createElement('li');
+      li.classList.toggle('done', t.done);
+
+      const label = document.createElement('label');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = t.done;
+      cb.addEventListener('change', () => {
+        t.done = cb.checked;
+        li.classList.toggle('done', t.done);
+        store.set('todos', todos);
+        updateMeta();
+      });
+      const text = document.createElement('span');
+      text.textContent = t.text;
+      label.append(cb, text);
+
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'link';
+      rm.textContent = 'Remove';
+      rm.setAttribute('aria-label', 'Remove ' + t.text);
+      rm.addEventListener('click', () => {
+        todos = todos.filter(x => x.id !== t.id);
+        store.set('todos', todos);
+        renderTodos();
+      });
+
+      li.append(label, rm);
+      ul.append(li);
+    });
+    updateMeta();
+  }
+
+  $('#add-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const input = $('#new-task');
+    const text = input.value.trim();
+    if (!text) return;
+    todos.push({ id: Date.now(), text, done: false });
+    store.set('todos', todos);
+    input.value = '';
+    renderTodos();
+    input.focus();
+  });
+
+  $('#clear').addEventListener('click', () => {
+    todos = todos.filter(t => !t.done);
+    store.set('todos', todos);
+    renderTodos();
+  });
+
+  renderTodos();
+
+  /* ---------- Daily nudge (changes each day) ---------- */
+  const nudges = [
+    'Start with the task you keep avoiding.',
+    'Pick one thing that would make today a good day.',
+    'Ten focused minutes beats an hour of switching.',
+    'Finish something small before you check messages.',
+    'Write down what is done, not only what is left.',
+    'Take a real break away from the screen.',
+    'Say no to one thing you do not have room for.',
+    'Tidy the workspace you will use first.',
+    'Reply to the message you have been putting off.',
+    'Drink some water before the next task.',
+    'Decide the next step for your biggest project.',
+    'Leave one hour today with nothing scheduled.'
+  ];
+  const now = new Date();
+  const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+  $('#nudge').textContent = nudges[dayOfYear % nudges.length];
+})();
 </script>
-</body></html>
+</body>
+</html>
