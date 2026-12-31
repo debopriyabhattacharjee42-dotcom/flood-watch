@@ -1,0 +1,151 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flood Memory Atlas</title>
+<style>
+body{margin:0;background:#eef3f2;color:#10302f;font:15px/1.5 system-ui,sans-serif}main,header{max-width:760px;margin:auto;padding:12px}h1{margin:0;font-family:Georgia,serif}
+nav button,button,select,input,textarea,.b{font:inherit;padding:7px 10px;margin:3px 0;border:1px solid #7a9a97;border-radius:5px;background:#fff;color:#10302f}
+nav button.on{background:#10302f;color:#fff}section{display:none}section.on{display:block}.card{background:#fff;border-left:8px solid #7a9a97;padding:10px;margin:8px 0}
+svg{width:100%;max-height:520px;background:#fff}circle{cursor:pointer}input,select,textarea{box-sizing:border-box;width:100%}input[type=range]{padding:0}
+</style></head><body><header><h1>Flood Memory Atlas</h1><div>West Bengal hackathon prototype. Not an official warning. Emergency: <a href="tel:112">112</a></div></header>
+<main><nav></nav>
+<section id="Risk map"><select id="district"></select><button id="live">Load live data for this district</button>
+<label>Storm simulator: +<b id="sv">0</b> mm/day<input type="range" id="sim" max="120" step="5" value="0"></label>
+<div class="card" id="result"></div><svg id="map" viewBox="0 0 340 500"></svg>
+<p>Dots are approximate district towns, using invented sample data unless outlined in black (live model estimates). Green Low, yellow Watch, orange Warning, red Severe.</p></section>
+<section id="Alerts"><p>Alert for the district chosen on the Risk map. Nothing is sent automatically.</p><textarea id="msg" rows="9"></textarea><a class="b" id="sms">Open in SMS app</a> <a class="b" id="mail">Open in email app</a></section>
+<section id="Atlas & reports"><p>Reports stay on this device only and are unverified. Do not enter names or private details.</p>
+<select id="type"><option>Flooded road</option><option>Waterlogged area</option><option>Damaged house</option><option>Crop loss</option><option>No drinking water</option><option>Infrastructure damage</option><option>Relief needed</option><option>Shelter</option></select>
+<input id="place" placeholder="Village, road or shelter name"><input id="date" type="date"><input id="note" placeholder="Water depth, duration or details"><button id="add">Save report for chosen district</button><div id="reports"></div></section>
+<section id="Damage dashboard"><p>Counts of reports saved on this device.</p><div id="dash"></div></section>
+<section id="Safety help"><div id="help"></div><p>Shelters: ask your block or district office for the official list. <a id="find" target="_blank">Search the map for shelters</a> (results are not verified and routes may be flooded).</p></section>
+</main><script>
+const D=[["Alipurduar",26.49,89.53],["Bankura",23.23,87.07],["Birbhum",23.91,87.53],["Cooch Behar",26.32,89.45],["Dakshin Dinajpur",25.22,88.77],["Darjeeling",27.04,88.26],["Hooghly",22.90,88.39],["Howrah",22.59,88.31],["Jalpaiguri",26.52,88.73],["Jhargram",22.45,86.99],["Kalimpong",27.06,88.47],["Kolkata",22.57,88.36],["Malda",25.01,88.14],["Murshidabad",24.10,88.25],["Nadia",23.40,88.50],["North 24 Parganas",22.72,88.48],["Paschim Bardhaman",23.68,86.97],["Paschim Medinipur",22.42,87.32],["Purba Bardhaman",23.23,87.86],["Purba Medinipur",22.30,87.92],["Purulia",23.33,86.36],["South 24 Parganas",22.53,88.33],["Uttar Dinajpur",25.62,88.12]];
+const $=i=>document.getElementById(i),L=[[75,"Severe","#e5484d","গুরুতর"],[55,"Warning","#f5872b","সতর্কবার্তা"],[30,"Watch","#f2cf3a","নজরে রাখুন"],[0,"Low","#4cb782","কম"]];
+const level=s=>L.find(l=>s>=l[0]),cl=x=>Math.max(0,Math.min(1,x)),live={};
+const tabs=[...document.querySelectorAll("section")];
+function show(id){tabs.forEach(s=>s.classList.toggle("on",s.id===id));[...document.querySelector("nav").children].forEach(b=>b.classList.toggle("on",b.textContent===id))}
+tabs.forEach(s=>{const b=document.createElement("button");b.textContent=s.id;b.onclick=()=>show(s.id);document.querySelector("nav").append(b,' ')});
+D.forEach((d,i)=>$("district").add(new Option(d[0],i)));$("district").value=14;
+function risk(i){const x=+$("sim").value,l=live[i];
+ let rain=l?l.rain:20+(i*37)%90,river=l?l.river:((i*23)%80)/100,days=l?l.days:3;
+ const r=cl((rain+x*days)/200);const s=Math.round(100*(river==null?r:Math.max((r+river)/2,.85*Math.max(r,river))));
+ return {s,rain:Math.round(rain+x*days),river,l}}
+function draw(){const i=+$("district").value,d=D[i],k=risk(i),v=level(k.s),sim=+$("sim").value;$("sv").textContent=sim;
+ const tag=(sim?"SIMULATION. ":"")+(k.l?"Live model estimate":"SAMPLE data");
+ $("result").style.borderColor=v[2];$("result").textContent=`${d[0]}: ${v[1]} (${k.s}/100). ${tag}. Peak 3-day rain ${k.rain} mm.`+(k.l&&k.river==null?" River data missing.":"");
+ $("map").innerHTML="";D.forEach((p,j)=>{const c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  c.setAttribute("cx",(p[2]-86.1)*110);c.setAttribute("cy",(27.3-p[1])*85);c.setAttribute("r",i===j?12:8);c.setAttribute("fill",level(risk(j).s)[2]);
+  if(live[j]){c.setAttribute("stroke","#000");c.setAttribute("stroke-width",3)}
+  c.innerHTML=`<title>${p[0]}</title>`;c.onclick=()=>{$("district").value=j;draw()};$("map").append(c)});
+ $("msg").value=`[${tag} - PROTOTYPE, NOT OFFICIAL]\n${d[0]}: flood risk ${v[1]}. Follow official warnings. Emergency: 112.\n\n${d[0]}: বন্যার ঝুঁকি - ${v[3]}। সরকারি সতর্কবার্তা মেনে চলুন। জরুরি প্রয়োজনে ১১২ নম্বরে ফোন করুন।`;
+ links();$("find").href="https://www.google.com/maps/search/"+encodeURIComponent("flood shelter near "+d[0]+" West Bengal")}
+function links(){const m=encodeURIComponent($("msg").value);$("sms").href="sms:?body="+m;$("mail").href="mailto:?subject=Flood%20alert%20(prototype)&body="+m}
+async function get(u){const r=await fetch(u);if(!r.ok)throw 0;return r.json()}
+$("live").onclick=async()=>{const i=+$("district").value,[n,a,o]=D[i],q=`latitude=${a}&longitude=${o}`,f="https://flood-api.open-meteo.com/v1/flood?"+q+"&daily=river_discharge";
+ $("result").textContent="Loading "+n+"…";
+ try{const [w,now,past]=await Promise.all([get(`https://api.open-meteo.com/v1/forecast?${q}&daily=precipitation_sum&past_days=2&forecast_days=7&timezone=Asia%2FKolkata`),get(f+"&forecast_days=7"),get(f+"&start_date=2015-01-01&end_date=2025-12-31")]);
+  const p=w.daily.precipitation_sum,rain=Math.max(...p.slice(2).map((_,k)=>p[k]+p[k+1]+p[k+2]));
+  const h=past.daily.river_discharge.filter(x=>x!=null).sort((x,y)=>x-y),lo=h[Math.floor(.75*(h.length-1))],hi=h[Math.floor(.99*(h.length-1))];
+  const flows=now.daily.river_discharge.filter(x=>x!=null);
+  live[i]={rain,days:3,river:flows.length&&hi>lo?cl((Math.max(...flows)-lo)/(hi-lo)):null};draw()}
+ catch(e){draw();$("result").textContent+=" Live data could not load."}};
+let R=[];try{R=JSON.parse(localStorage.getItem("fma"))||[]}catch(e){}
+function reports(){$("reports").innerHTML="";R.slice().reverse().forEach(r=>{const e=document.createElement("div");e.className="card";e.textContent=`${r.type} | ${r.place}, ${r.d} | ${r.date||"date not given"} | ${r.note} | UNVERIFIED, saved ${r.at}`;$("reports").append(e)});
+ const c={};R.forEach(r=>c[r.type]=(c[r.type]||0)+1);$("dash").innerHTML="";
+ Object.entries(c).forEach(([t,n])=>{const e=document.createElement("div");e.className="card";e.textContent=`${t}: ${n}`;$("dash").append(e)});if(!R.length)$("dash").textContent="No reports yet."}
+$("add").onclick=()=>{if(!$("place").value.trim())return $("place").focus();
+ R.push({type:$("type").value,d:D[$("district").value][0],place:$("place").value,date:$("date").value,note:$("note").value,at:new Date().toLocaleString()});
+ try{localStorage.setItem("fma",JSON.stringify(R))}catch(e){}$("place").value=$("note").value="";reports()};
+[["Before a flood / বন্যার আগে","Pack drinking water, dry food, medicines, torch, charged phone and documents in a waterproof bag.","পানীয় জল, শুকনো খাবার, ওষুধ, টর্চ, চার্জ দেওয়া ফোন ও নথি জলরোধী ব্যাগে রাখুন।"],
+["During a flood / বন্যার সময়","Move to higher ground. Do not walk or drive through flood water. Stay away from electric wires.","উঁচু জায়গায় যান। বন্যার জলে হাঁটবেন না বা গাড়ি চালাবেন না। বিদ্যুতের তার থেকে দূরে থাকুন।"],
+["Water and first aid / জল ও প্রাথমিক চিকিৎসা","Drink only boiled or safely treated water. Wash wounds with clean water and see a health worker. For serious injury call 112.","ফুটানো বা শোধন করা জল পান করুন। ক্ষত পরিষ্কার জলে ধুয়ে স্বাস্থ্যকর্মীকে দেখান। গুরুতর আঘাতে ১১২ নম্বরে ফোন করুন।"],
+["After a flood / বন্যার পরে","Return only when officials say it is safe. Do not touch wet electrical equipment. Throw away food touched by flood water.","প্রশাসন নিরাপদ বললে তবেই ফিরুন। ভেজা বৈদ্যুতিক যন্ত্র ছোঁবেন না। বন্যার জল লাগা খাবার ফেলে দিন।"]].forEach(([t,en,bn])=>{const e=document.createElement("details");e.className="card";e.innerHTML=`<summary><b>${t}</b></summary><p>${en}</p><p lang="bn">${bn}</p>`;$("help").append(e)});
+$("district").onchange=$("sim").oninput=draw;$("msg").oninput=links;show("Risk map");draw();reports();
+</script><style>body.dark{background:#0d1f22;color:#e4f1ef}body.dark :is(button,select,input,textarea,.card,svg,.b){background:#17343a;color:#e4f1ef}body.dark a{color:#8fd8ff}body.dark nav button.on{background:#e4f1ef;color:#0d1f22}img{max-width:100%}</style>
+<script>
+const el=(h,to,first)=>{const d=document.createElement("div");d.innerHTML=h;to[first?"prepend":"append"](d);return d};
+const sec=n=>$(n);
+el('<button id="theme">Dark / light theme</button> <button id="arm">Turn on alarm / অ্যালার্ম চালু</button> <button id="test">Test alarm</button> <button id="stop">Stop / বন্ধ</button><div id="banner" class="card" role="alert" hidden></div>',document.querySelector("header"));
+let dark=matchMedia("(prefers-color-scheme:dark)").matches,armed=false,last="",ac,timer;
+try{const t=localStorage.getItem("fmaT");if(t)dark=t==="1"}catch(e){}
+const theme=()=>document.body.classList.toggle("dark",dark);theme();
+$("theme").onclick=()=>{dark=!dark;theme();try{localStorage.setItem("fmaT",dark?"1":"0")}catch(e){}};
+function stop(){clearInterval(timer);window.speechSynthesis&&speechSynthesis.cancel();$("banner").hidden=true}
+function beep(){const o=ac.createOscillator(),g=ac.createGain();g.gain.value=.2;o.connect(g);g.connect(ac.destination);o.frequency.setValueAtTime(600,ac.currentTime);o.frequency.linearRampToValueAtTime(1200,ac.currentTime+.6);o.start();o.stop(ac.currentTime+.7)}
+function sound(test){stop();const d=D[$("district").value][0];
+ const en=(test?"This is a test. ":"")+`Flood risk warning for ${d}. Check official advice.`,bn=(test?"এটি একটি পরীক্ষা। ":"")+`${d} এলাকায় বন্যার ঝুঁকি। সরকারি নির্দেশ দেখুন।`;
+ $("banner").hidden=false;$("banner").textContent=(test?"":$("result").textContent+" ")+en+" "+bn;
+ ac=ac||new AudioContext();ac.resume();let n=0;beep();timer=setInterval(()=>{if(++n<5)beep();else clearInterval(timer)},900);
+ if(window.speechSynthesis)[[en,"en-IN"],[bn,"bn-IN"]].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l;speechSynthesis.speak(u)})}
+$("arm").onclick=()=>{armed=true;last="";$("arm").textContent="Alarm on / অ্যালার্ম চালু আছে";draw()};$("test").onclick=()=>sound(true);$("stop").onclick=stop;
+const old=draw;draw=function(){old();const i=+$("district").value,s=risk(i).s,key=s>=55?i+level(s)[1]:"";if(armed&&key&&key!==last)sound(false);last=key};
+$("district").onchange=$("sim").oninput=draw;
+el('<input id="q" placeholder="6-digit PIN, or village / town name"><button id="go">Search</button> <span id="found"></span>',sec("Risk map"),true);
+$("go").onclick=async()=>{const q=$("q").value.trim(),out=$("found");out.textContent="Searching…";
+ try{if(/^\d{6}$/.test(q)){const j=await get("https://api.postalpincode.in/pincode/"+q),p=j[0].PostOffice[0];if(p.State!=="West Bengal")throw 0;
+   const norm=s=>s.toLowerCase().replace("twenty four","24").replace("hugli","hooghly").replace("haora","howrah").replace("maldah","malda").replace(/[^a-z0-9]/g,"").replace("barddhaman","bardhaman").replace("medinipur","medinipur");
+   const i=D.findIndex(d=>norm(d[0])===norm(p.District));out.textContent=`${p.Name}, ${p.District}`+(i<0?": pick the district below.":" (district-level risk)");if(i>=0){$("district").value=i;draw()}}
+  else{const j=await get("https://geocoding-api.open-meteo.com/v1/search?count=20&countryCode=IN&name="+encodeURIComponent(q)),p=(j.results||[]).find(r=>r.admin1==="West Bengal");if(!p)throw 0;
+   D.push([`${p.name} (${p.admin2||"West Bengal"})`,p.latitude,p.longitude]);$("district").add(new Option(D.at(-1)[0],D.length-1));$("district").value=D.length-1;out.textContent="Found. Load live data for this place.";draw()}}
+ catch(e){out.textContent="Not found in West Bengal, or search is unavailable."}};
+el('<label>Photo (stays on this device)<input type="file" id="photo" accept="image/*"></label>',$("add").parentNode===sec("Atlas & reports")?sec("Atlas & reports"):document.body);
+sec("Atlas & reports").insertBefore($("photo").parentNode.parentNode,$("add"));
+async function shrink(f){const b=await createImageBitmap(f),k=Math.min(1,400/b.width),c=document.createElement("canvas");c.width=b.width*k;c.height=b.height*k;c.getContext("2d").drawImage(b,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.6)}
+const oldR=reports;reports=function(){oldR();const cards=$("reports").children;R.slice().reverse().forEach((r,k)=>{if(r.img){const m=new Image();m.src=r.img;cards[k].append(m)}})};
+$("add").onclick=async()=>{if(!$("place").value.trim())return $("place").focus();let img;try{if($("photo").files[0])img=await shrink($("photo").files[0])}catch(e){}
+ R.push({type:$("type").value,d:D[$("district").value][0],place:$("place").value,date:$("date").value,note:$("note").value,img,at:new Date().toLocaleString()});
+ try{localStorage.setItem("fma",JSON.stringify(R))}catch(e){alert("Storage is full. This report will be lost on reload.")}$("place").value=$("note").value=$("photo").value="";reports()};
+reports();
+el('<h3>Route to a shelter</h3><input id="from" placeholder="Starting point"><input id="to" placeholder="Verified shelter name or address"><button id="route">Show route</button><p id="warn"></p>',sec("Safety help"));
+$("route").onclick=()=>{const bad=R.filter(r=>r.d===D[$("district").value][0]&&/road|Waterlogged/.test(r.type)).map(r=>r.place);
+ $("warn").textContent="This route does NOT avoid flooded roads. Confirm with officials. "+(bad.length?"Reported problems here: "+bad.join(", "):"No local reports on this device, which does not mean roads are clear.");
+ window.open("https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent($("from").value)+"&destination="+encodeURIComponent($("to").value))};
+el('<h3>Safety assistant / সহায়ক</h3><p>Prepared answers matched by keyword, not a live AI.</p><input id="ask" placeholder="water, snake, electric… / জল, সাপ, বিদ্যুৎ"><button id="askb">Ask</button><p id="ans" class="card"></p>',sec("Safety help"));
+const K=[[/snake|সাপ/i,"Snake bite: keep still and go to hospital at once. Call 112. Do not cut or tie the wound.","সাপে কামড়ালে নড়াচড়া কম করুন, দ্রুত হাসপাতালে যান। ক্ষত কাটবেন না বা বাঁধবেন না।"],
+[/electric|বিদ্যুৎ|কারেন্ট/i,"Stay away from fallen wires. Do not touch switches while wet.","ছেঁড়া তার থেকে দূরে থাকুন। ভেজা অবস্থায় সুইচ ছোঁবেন না।"],
+[/diarr|ডায়রিয়া/i,"Give ORS made as the packet says, and see a health worker.","প্যাকেটের নির্দেশ মতো ওআরএস দিন এবং স্বাস্থ্যকর্মীকে দেখান।"],
+[/water|drink|জল|পানি/i,"Drink only boiled or safely treated water.","শুধু ফুটানো বা শোধন করা জল পান করুন।"],
+[/evac|leave|shelter|আশ্রয়/i,"Move early to higher ground with medicines and documents. Do not cross flood water.","ওষুধ ও নথি নিয়ে আগেভাগে উঁচু জায়গায় যান। বন্যার জল পার হবেন না।"]];
+$("askb").onclick=()=>{const a=K.find(k=>k[0].test($("ask").value));$("ans").textContent=a?a[1]+" "+a[2]:"No prepared answer. For emergencies call 112. জরুরি হলে ১১২ নম্বরে ফোন করুন।"};
+el('<h3>Trained model test</h3><p>Trains a logistic regression on 2015–2021 for the selected place and tests on 2022–2025. It predicts high modelled river flow tomorrow, not observed floods.</p><button id="train">Train and compare</button><p id="score" class="card"></p>',sec("Risk map"));
+$("train").onclick=async()=>{const [n,a,o]=D[$("district").value],q=`latitude=${a}&longitude=${o}&start_date=2015-01-01&end_date=2025-12-31`,out=$("score");out.textContent="Training…";
+ try{const [w,f]=await Promise.all([get("https://archive-api.open-meteo.com/v1/archive?"+q+"&daily=precipitation_sum&timezone=Asia%2FKolkata"),get("https://flood-api.open-meteo.com/v1/flood?"+q+"&daily=river_discharge")]);
+  const Q=f.daily.river_discharge,P=w.daily.precipitation_sum,T=w.daily.time;
+  const sorted=Q.filter((v,i)=>v!=null&&f.daily.time[i]<"2022").sort((x,y)=>x-y),hi=sorted[Math.floor(.95*sorted.length)];if(!(hi>0))throw 0;
+  const at=Object.fromEntries(f.daily.time.map((t,i)=>[t,Q[i]])),rows=[];
+  for(let i=2;i<T.length-1;i++){const c=at[T[i]],p=at[T[i-1]],nx=at[T[i+1]];if([c,p,nx,P[i],P[i-1],P[i-2]].some(v=>v==null))continue;
+   rows.push({t:T[i],x:[1,P[i]/50,(P[i]+P[i-1]+P[i-2])/100,c/hi,(c-p)/hi],y:+(nx>hi),b:+(c>hi)})}
+  const tr=rows.filter(r=>r.t<"2022"),te=rows.filter(r=>r.t>="2022"),W=[0,0,0,0,0],pr=x=>1/(1+Math.exp(-x.reduce((s,v,k)=>s+v*W[k],0)));
+  for(let e=0;e<800;e++){const g=[0,0,0,0,0];tr.forEach(r=>{const d=pr(r.x)-r.y;r.x.forEach((v,k)=>g[k]+=d*v)});g.forEach((v,k)=>W[k]-=.5*v/tr.length)}
+  const m=fn=>{let hit=0,miss=0,fa=0;te.forEach(r=>{const z=fn(r);if(r.y&&z)hit++;else if(r.y)miss++;else if(z)fa++});return `caught ${hit} of ${hit+miss} high-flow days, ${fa} false alarms`};
+  out.textContent=`${n}. Model: ${m(r=>pr(r.x)>.5)}. Baseline (tomorrow = today): ${m(r=>r.b)}.`}
+ catch(e){out.textContent="Could not train: data unavailable for this place."}};
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js");
+draw();
+</script>
+<script>
+const API=""; // paste your Apps Script web app URL (ends in /exec) between the quotes
+let shared=[],pos=null;
+el('<button id="gps">Attach my current location (only if I am at the spot)</button> <span id="gpsm"></span>',document.body);
+sec("Atlas & reports").insertBefore($("gps").parentNode,$("add"));
+$("gps").onclick=()=>navigator.geolocation.getCurrentPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];$("gpsm").textContent="Location attached"},()=>$("gpsm").textContent="Location unavailable");
+const save=$("add").onclick;
+$("add").onclick=async()=>{const n=R.length,at=pos;await save();if(R.length===n)return;const r=R.at(-1);
+ if(at){r.lat=at[0];r.lon=at[1];pos=null;$("gpsm").textContent="";try{localStorage.setItem("fma",JSON.stringify(R))}catch(e){}}
+ if(API&&confirm("Also send this report to the moderator for public checking? The photo is not sent.")){const {img,...d}=r;
+  try{await fetch(API,{method:"POST",mode:"no-cors",body:JSON.stringify(d)});alert("Sent. It appears publicly only after verification.")}catch(e){alert("Could not send. It is saved on this device only.")}}};
+el('<h3>Verified community reports</h3><button id="sync">Refresh</button><div id="shared"></div>',sec("Atlas & reports"));
+$("sync").onclick=async()=>{const box=$("shared");if(!API){box.textContent="Shared database not set up yet.";return}
+ try{shared=await get(API);box.textContent=shared.length?"":"No verified reports yet.";shared.forEach(r=>{const e=document.createElement("div");e.className="card";e.textContent=`${r.type} | ${r.place}, ${r.d} | ${r.date} | ${r.note} | VERIFIED by moderator`;box.append(e)})}catch(e){box.textContent="Could not load shared reports."}};
+$("sync").onclick();
+async function point(t){const m=t.match(/^\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*$/);if(m)return [+m[1],+m[2]];
+ const j=await get("https://geocoding-api.open-meteo.com/v1/search?count=10&countryCode=IN&name="+encodeURIComponent(t.trim())),p=(j.results||[]).find(r=>r.admin1==="West Bengal");if(!p)throw 0;return [p.latitude,p.longitude]}
+function near(p,a,b){const k=111320,c=Math.cos(p[0]*Math.PI/180),ax=(a[0]-p[1])*k*c,ay=(a[1]-p[0])*k,dx=(b[0]-a[0])*k*c,dy=(b[1]-a[1])*k,t=cl(-(ax*dx+ay*dy)/(dx*dx+dy*dy||1));return Math.hypot(ax+t*dx,ay+t*dy)}
+el('<p>Flood-aware check: enter town names or "latitude,longitude" above.</p><button id="safe">Check routes against reported flooding</button><div id="routes" class="card"></div>',sec("Safety help"));
+$("safe").onclick=async()=>{const out=$("routes");out.textContent="Checking…";
+ try{const [a,b]=await Promise.all([point($("from").value),point($("to").value)]);
+  const j=await get(`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?alternatives=3&overview=full&geometries=geojson`);
+  const bad=[...R,...shared].filter(r=>r.lat&&/road|Waterlogged/.test(r.type)).map(r=>[+r.lat,+r.lon]);
+  const list=j.routes.map(r=>{const c=r.geometry.coordinates;return {r,hits:bad.filter(p=>c.some((v,i)=>i&&near(p,c[i-1],v)<150)).length}}).sort((x,y)=>x.hits-y.hits||x.r.duration-y.r.duration);
+  out.textContent="";list.forEach((o,i)=>{const e=document.createElement("p");e.textContent=`Route ${i+1}: ${(o.r.distance/1000).toFixed(1)} km, ${Math.round(o.r.duration/60)} min by car in normal conditions. ${o.hits?"AVOID: passes "+o.hits+" reported flooded point(s).":"No known reported points on it. This does NOT mean it is safe."}`;out.append(e)})}
+ catch(e){out.textContent="Could not check routes. Call 112 in an emergency."}};
+</script>
+</body></html>
